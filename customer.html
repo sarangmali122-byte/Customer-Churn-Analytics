@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customers | Churn Analytics</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Customer Churn Analytics</h1>
+        <p>Customer Management</p>
+    </header>
+
+    <nav>
+        <a href="index.html">Dashboard</a>
+        <a href="customers.html">Customers</a>
+        <a href="database.html">Database</a>
+        <a href="analysis.html">Analysis</a>
+    </nav>
+
+    <main>
+
+        <section class="welcome">
+            <h2>Customer Details</h2>
+            <p>Search and filter telecom customers.</p>
+        </section>
+
+        <section class="welcome">
+
+            <div class="filters">
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search customer ID..."
+                >
+
+                <select id="churnFilter">
+                    <option value="All">All Customers</option>
+                    <option value="Yes">Churned</option>
+                    <option value="No">Stayed</option>
+                </select>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Customer ID</th>
+                            <th>Gender</th>
+                            <th>Tenure</th>
+                            <th>Contract</th>
+                            <th>Monthly Charges</th>
+                            <th>Churn</th>
+                            <th>Risk</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="customerTable">
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>FSD-1 Integrated Project | Telecom Customer Churn</p>
+    </footer>
+
+    <script src="app.js"></script>
+
+</body>
+</html>
