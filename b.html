@@ -1,0 +1,2101 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Customer Churn Analytics</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+    --primary: #635bff;
+    --primary-light: #eeedff;
+    --secondary: #16b8a6;
+    --danger: #f05b78;
+    --warning: #f5a623;
+    --dark: #18213a;
+    --muted: #7d879c;
+    --background: #f5f7fc;
+    --white: #ffffff;
+    --border: #e9edf5;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--background);
+    color: var(--dark);
+}
+
+button, input, select {
+    font-family: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* MAIN LAYOUT */
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 245px;
+    background: var(--dark);
+    color: white;
+    padding: 25px 17px;
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 10;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 10px 30px;
+}
+
+.logo-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #8178ff, #4b43d9);
+    display: grid;
+    place-items: center;
+    font-size: 23px;
+}
+
+.logo h2 {
+    font-size: 17px;
+}
+
+.logo p {
+    color: #a8b1c7;
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.nav-label {
+    color: #8390aa;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    margin: 18px 10px 12px;
+}
+
+.nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: #b6bfd2;
+    padding: 14px;
+    border-radius: 10px;
+    text-align: left;
+    margin-bottom: 5px;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+.nav-btn span {
+    font-size: 19px;
+}
+
+.nav-btn:hover {
+    background: #28334f;
+    color: white;
+}
+
+.nav-btn.active {
+    background: var(--primary);
+    color: white;
+    box-shadow: 0 6px 18px #635bff55;
+}
+
+.sidebar-bottom {
+    margin-top: 35px;
+    padding: 15px;
+    background: #25304b;
+    border-radius: 12px;
+    font-size: 12px;
+    color: #c5cde0;
+    line-height: 1.6;
+}
+
+.sidebar-bottom strong {
+    color: white;
+}
+
+/* MAIN CONTENT */
+
+.main {
+    margin-left: 245px;
+    width: calc(100% - 245px);
+    padding: 30px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 28px;
+}
+
+.topbar h1 {
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.topbar p {
+    color: var(--muted);
+    margin-top: 7px;
+    font-size: 14px;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.status {
+    background: #e4f8f2;
+    color: #159b7c;
+    padding: 9px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    color: var(--primary);
+    display: grid;
+    place-items: center;
+    font-weight: bold;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+/* WELCOME BANNER */
+
+.hero {
+    background: linear-gradient(120deg, #635bff, #8378ff);
+    color: white;
+    padding: 30px;
+    border-radius: 18px;
+    margin-bottom: 25px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero h2 {
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+.hero p {
+    color: #e6e4ff;
+    line-height: 1.7;
+    max-width: 650px;
+}
+
+.hero-tag {
+    display: inline-block;
+    background: #ffffff22;
+    border: 1px solid #ffffff33;
+    padding: 8px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    margin-bottom: 15px;
+}
+
+/* CARDS */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: white;
+    padding: 22px;
+    border-radius: 15px;
+    border: 1px solid var(--border);
+    transition: 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px #17213a0a;
+}
+
+.stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 17px;
+}
+
+.stat-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+}
+
+.purple {
+    background: #eeedff;
+    color: #635bff;
+}
+
+.green {
+    background: #e2f8f1;
+    color: #16a085;
+}
+
+.red {
+    background: #ffe8ee;
+    color: #f05b78;
+}
+
+.orange {
+    background: #fff3df;
+    color: #f5a623;
+}
+
+.stat-card h3 {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.stat-card .number {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.stat-card small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* CONTENT CARDS */
+
+.card {
+    background: white;
+    padding: 24px;
+    border-radius: 15px;
+    border: 1px solid var(--border);
+    margin-bottom: 22px;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.card-header h2 {
+    font-size: 17px;
+}
+
+.card-header p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+}
+
+.chart-container {
+    position: relative;
+    height: 290px;
+}
+
+.chart-container.large {
+    height: 330px;
+}
+
+.chart-container.small {
+    height: 250px;
+}
+
+/* INSIGHTS */
+
+.insights {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.insight {
+    background: #f8f9ff;
+    border: 1px solid #ececff;
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.insight-icon {
+    font-size: 23px;
+    margin-bottom: 12px;
+}
+
+.insight h3 {
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.insight p {
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--muted);
+}
+
+/* UPLOAD */
+
+.upload-area {
+    border: 2px dashed #d8d6ff;
+    background: #fafaff;
+    padding: 25px;
+    border-radius: 13px;
+    text-align: center;
+}
+
+.upload-area h3 {
+    margin: 10px 0;
+}
+
+.upload-area p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+.upload-area input {
+    max-width: 100%;
+}
+
+.btn {
+    border: none;
+    padding: 11px 17px;
+    border-radius: 9px;
+    background: var(--primary);
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.btn:hover {
+    opacity: 0.9;
+}
+
+.btn-light {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+/* TABLE */
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.filters input,
+.filters select {
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: white;
+    min-width: 150px;
+    outline: none;
+}
+
+.filters input:focus,
+.filters select:focus {
+    border-color: var(--primary);
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+th {
+    text-align: left;
+    padding: 14px;
+    background: #f8f9fc;
+    color: #778198;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+td {
+    padding: 14px;
+    border-bottom: 1px solid #edf0f5;
+    font-size: 13px;
+}
+
+tbody tr:hover {
+    background: #fafaff;
+}
+
+.badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.badge-high {
+    background: #ffe8ee;
+    color: #d94565;
+}
+
+.badge-low {
+    background: #e2f8f1;
+    color: #159b7c;
+}
+
+.badge-yes {
+    background: #ffe8ee;
+    color: #d94565;
+}
+
+.badge-no {
+    background: #e2f8f1;
+    color: #159b7c;
+}
+
+/* DATABASE ER DIAGRAM */
+
+.er-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px;
+    background: #fcfdff;
+}
+
+.er-wrap svg {
+    width: 100%;
+    min-width: 850px;
+    height: auto;
+    display: block;
+}
+
+.er-line {
+    stroke: #7d879c;
+    stroke-width: 1.6;
+}
+
+.er-entity {
+    fill: #9fc3fa;
+    stroke: #344d75;
+    stroke-width: 1.5;
+}
+
+.er-attribute {
+    fill: #c7dcff;
+    stroke: #344d75;
+    stroke-width: 1.5;
+}
+
+.er-diamond {
+    fill: #b4d1ff;
+    stroke: #344d75;
+    stroke-width: 1.5;
+}
+
+.er-text {
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    fill: #17213a;
+}
+
+.schema-box {
+    background: #f8f9ff;
+    border: 1px solid #e6e8ff;
+    padding: 17px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    line-height: 1.8;
+    font-size: 13px;
+}
+
+.sql {
+    background: #18213a;
+    color: #dce5f7;
+    padding: 17px;
+    border-radius: 9px;
+    overflow-x: auto;
+    margin: 10px 0 20px;
+    line-height: 1.7;
+    font-size: 12px;
+}
+
+/* ANALYSIS */
+
+.finding-box {
+    background: linear-gradient(120deg, #f0efff, #f8f8ff);
+    border: 1px solid #e5e3ff;
+    border-radius: 12px;
+    padding: 20px;
+    line-height: 1.8;
+    font-size: 13px;
+}
+
+.finding-box strong {
+    color: var(--primary);
+}
+
+/* ABOUT */
+
+.team-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.team-member {
+    border: 1px solid var(--border);
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.team-avatar {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    color: var(--primary);
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    margin: 0 auto 12px;
+}
+
+.team-member p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+/* FOOTER */
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 25px 0;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 1100px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .insights {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 800px) {
+    .sidebar {
+        width: 75px;
+        padding: 20px 10px;
+    }
+
+    .logo {
+        justify-content: center;
+        padding: 5px 0 25px;
+    }
+
+    .logo-text,
+    .nav-label,
+    .nav-btn .nav-text,
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .nav-btn {
+        justify-content: center;
+        padding: 15px 5px;
+    }
+
+    .main {
+        margin-left: 75px;
+        width: calc(100% - 75px);
+        padding: 20px;
+    }
+
+    .grid-2 {
+        grid-template-columns: 1fr;
+    }
+
+    .team-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 500px) {
+    .main {
+        padding: 13px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+    }
+
+    .topbar h1 {
+        font-size: 21px;
+    }
+
+    .topbar-right {
+        gap: 5px;
+    }
+
+    .status {
+        display: none;
+    }
+
+    .stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 15px;
+    }
+
+    .stat-card .number {
+        font-size: 23px;
+    }
+
+    .hero {
+        padding: 22px;
+    }
+
+    .hero h2 {
+        font-size: 21px;
+    }
+
+    .card {
+        padding: 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+
+    <div class="logo">
+        <div class="logo-icon">📊</div>
+        <div class="logo-text">
+            <h2>Churnly</h2>
+            <p>Customer Analytics</p>
+        </div>
+    </div>
+
+    <p class="nav-label">MAIN MENU</p>
+
+    <button class="nav-btn active" onclick="showPage('dashboard',this)">
+        <span>▦</span><span class="nav-text">Dashboard</span>
+    </button>
+
+    <button class="nav-btn" onclick="showPage('customers',this)">
+        <span>♙</span><span class="nav-text">Customers</span>
+    </button>
+
+    <button class="nav-btn" onclick="showPage('analysis',this)">
+        <span>◷</span><span class="nav-text">Analysis</span>
+    </button>
+
+    <p class="nav-label">PROJECT</p>
+
+    <button class="nav-btn" onclick="showPage('database',this)">
+        <span>▤</span><span class="nav-text">Database</span>
+    </button>
+
+    <button class="nav-btn" onclick="showPage('about',this)">
+        <span>ⓘ</span><span class="nav-text">About Project</span>
+    </button>
+
+    <div class="sidebar-bottom">
+        <strong>FSD-1 Project</strong><br>
+        Telco Customer Churn<br>
+        DBMS + EDA + Web Development
+    </div>
+
+</aside>
+
+<!-- MAIN -->
+
+<div class="main">
+
+    <div class="topbar">
+        <div>
+            <h1 id="pageTitle">Dashboard Overview</h1>
+            <p>Understand your customers and reduce churn.</p>
+        </div>
+
+        <div class="topbar-right">
+            <span class="status">● Analytics Ready</span>
+            <div class="avatar">CA</div>
+        </div>
+    </div>
+
+<!-- DASHBOARD -->
+
+<section id="dashboard" class="page active">
+
+    <div class="hero">
+        <span class="hero-tag">CUSTOMER RETENTION ANALYTICS</span>
+        <h2>Welcome to your Churn Dashboard 👋</h2>
+        <p>
+            Discover why customers leave, understand their behavior,
+            and identify customers who may need attention.
+        </p>
+    </div>
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <h3>Total Customers</h3>
+                <div class="stat-icon purple">♙</div>
+            </div>
+            <div class="number" id="totalCustomers">0</div>
+            <small>Customers in dataset</small>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <h3>Churned Customers</h3>
+                <div class="stat-icon red">↘</div>
+            </div>
+            <div class="number" id="churnCustomers">0</div>
+            <small>Customers who left</small>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <h3>Churn Rate</h3>
+                <div class="stat-icon orange">%</div>
+            </div>
+            <div class="number" id="churnRate">0%</div>
+            <small>Percentage of customers lost</small>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <h3>High Risk</h3>
+                <div class="stat-icon green">⚠</div>
+            </div>
+            <div class="number" id="highRisk">0</div>
+            <small>Rule-based risk flags</small>
+        </div>
+
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2>Upload Customer Dataset</h2>
+                <p>Upload your Telco-Customer-Churn.csv file</p>
+            </div>
+        </div>
+
+        <div class="upload-area">
+            <div style="font-size:35px">📁</div>
+            <h3>Import your CSV dataset</h3>
+            <p>
+                The dashboard will automatically calculate KPIs,
+                charts, customer filters, and insights.
+            </p>
+
+            <input type="file" id="csvFile" accept=".csv">
+            <br><br>
+
+            <button class="btn" onclick="loadCSV()">Upload and Analyze</button>
+
+            <p id="uploadMessage" style="margin-top:15px"></p>
+        </div>
+    </div>
+
+    <div class="grid-2">
+
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2>Churn Distribution</h2>
+                    <p>Customers who left vs stayed</p>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="churnChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2>Churn by Contract</h2>
+                    <p>Which contracts lose more customers?</p>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="contractChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2>Customer Insights</h2>
+                <p>Important findings from the dataset</p>
+            </div>
+        </div>
+
+        <div class="insights" id="dashboardInsights">
+            <div class="insight">
+                <div class="insight-icon">📈</div>
+                <h3>Churn Analysis</h3>
+                <p>Upload your dataset to generate insights.</p>
+            </div>
+        </div>
+    </div>
+
+</section>
+
+<!-- CUSTOMERS -->
+
+<section id="customers" class="page">
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2>Customer Directory</h2>
+                <p>Search, filter, and review customer details</p>
+            </div>
+        </div>
+
+        <div class="filters">
+            <input id="searchCustomer"
+                   placeholder="Search customer ID..."
+                   oninput="displayCustomers()">
+
+            <select id="churnFilter" onchange="displayCustomers()">
+                <option value="All">All Churn Status</option>
+                <option value="Yes">Churned</option>
+                <option value="No">Stayed</option>
+            </select>
+
+            <select id="contractFilter" onchange="displayCustomers()">
+                <option value="All">All Contracts</option>
+                <option value="Month-to-month">Month-to-month</option>
+                <option value="One year">One year</option>
+                <option value="Two year">Two year</option>
+            </select>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Customer ID</th>
+                        <th>Gender</th>
+                        <th>Tenure</th>
+                        <th>Contract</th>
+                        <th>Monthly Charges</th>
+                        <th>Churn</th>
+                        <th>Risk Flag</th>
+                    </tr>
+                </thead>
+                <tbody id="customerTable"></tbody>
+            </table>
+        </div>
+
+        <p id="tableCount" style="color:#7d879c;font-size:12px;margin-top:15px"></p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2>High-Risk Customers</h2>
+                <p>Rule-based customer risk list</p>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Customer ID</th>
+                        <th>Tenure</th>
+                        <th>Contract</th>
+                        <th>Monthly Charges</th>
+                        <th>Churn</th>
+                    </tr>
+                </thead>
+                <tbody id="riskTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+<!-- ANALYSIS -->
+
+<section id="analysis" class="page">
+
+    <div class="hero">
+        <span class="hero-tag">EXPLORATORY DATA ANALYSIS</span>
+        <h2>Customer Behavior Analysis</h2>
+        <p>
+            Explore churn patterns based on contract type,
+            customer tenure, payment method, internet service,
+            and monthly charges.
+        </p>
+    </div>
+
+    <div class="grid-2">
+
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2>Churn by Tenure</h2>
+                    <p>Customer cancellation across tenure groups</p>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="tenureChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2>Churn by Payment Method</h2>
+                    <p>Churned customers for each payment type</p>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="paymentChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2>Churn by Internet Service</h2>
+                    <p>Customer churn by service category</p>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="internetChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2>Average Monthly Charges</h2>
+                    <p>Average charges for churned and retained customers</p>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="chargesChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2>Churn Rate by Contract</h2>
+                <p>Percentage of customers leaving in each contract group</p>
+            </div>
+        </div>
+
+        <div class="chart-container large">
+            <canvas id="contractRateChart"></canvas>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2>Analysis Summary</h2>
+                <p>Automatically generated observations</p>
+            </div>
+        </div>
+
+        <div class="finding-box" id="analysisSummary">
+            Upload your CSV dataset to generate the analysis summary.
+        </div>
+    </div>
+
+</section>
+
+<!-- DATABASE -->
+
+<section id="database" class="page">
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2>Database Design</h2>
+                <p>Entity Relationship Diagram for Customer Churn</p>
+            </div>
+        </div>
+
+        <div class="er-wrap">
+
+            <svg viewBox="0 0 1100 700"
+                 xmlns="http://www.w3.org/2000/svg">
+
+                <g>
+                    <!-- Customer attribute lines -->
+                    <line class="er-line" x1="260" y1="110" x2="350" y2="240"/>
+                    <line class="er-line" x1="420" y1="90" x2="420" y2="240"/>
+                    <line class="er-line" x1="580" y1="110" x2="490" y2="240"/>
+                    <line class="er-line" x1="260" y1="370" x2="350" y2="280"/>
+                    <line class="er-line" x1="420" y1="390" x2="420" y2="280"/>
+                    <line class="er-line" x1="580" y1="370" x2="490" y2="280"/>
+
+                    <!-- Subscription attribute lines -->
+                    <line class="er-line" x1="700" y1="110" x2="790" y2="240"/>
+                    <line class="er-line" x1="850" y1="90" x2="850" y2="240"/>
+                    <line class="er-line" x1="1000" y1="180" x2="910" y2="240"/>
+                    <line class="er-line" x1="1000" y1="320" x2="910" y2="280"/>
+                    <line class="er-line" x1="850" y1="390" x2="850" y2="280"/>
+                    <line class="er-line" x1="700" y1="370" x2="790" y2="280"/>
+
+                    <!-- Customer relationship -->
+                    <line class="er-line" x1="510" y1="260" x2="600" y2="260"/>
+                    <line class="er-line" x1="700" y1="260" x2="750" y2="260"/>
+
+                    <!-- Customer to Support -->
+                    <line class="er-line" x1="420" y1="300" x2="420" y2="350"/>
+                    <line class="er-line" x1="420" y1="430" x2="420" y2="470"/>
+
+                    <!-- Customer to Usage -->
+                    <line class="er-line" x1="500" y1="290" x2="660" y2="380"/>
+                    <line class="er-line" x1="740" y1="420" x2="790" y2="470"/>
+
+                    <!-- Support attributes -->
+                    <line class="er-line" x1="260" y1="440" x2="350" y2="490"/>
+                    <line class="er-line" x1="420" y1="430" x2="420" y2="470"/>
+                    <line class="er-line" x1="580" y1="440" x2="490" y2="490"/>
+                    <line class="er-line" x1="260" y1="610" x2="350" y2="540"/>
+                    <line class="er-line" x1="420" y1="640" x2="420" y2="540"/>
+                    <line class="er-line" x1="580" y1="610" x2="490" y2="540"/>
+
+                    <!-- Usage attributes -->
+                    <line class="er-line" x1="700" y1="440" x2="790" y2="490"/>
+                    <line class="er-line" x1="800" y1="430" x2="830" y2="470"/>
+                    <line class="er-line" x1="950" y1="440" x2="910" y2="490"/>
+                    <line class="er-line" x1="700" y1="610" x2="790" y2="540"/>
+                    <line class="er-line" x1="800" y1="640" x2="830" y2="540"/>
+                    <line class="er-line" x1="950" y1="610" x2="910" y2="540"/>
+                </g>
+
+                <!-- Relationships -->
+                <polygon class="er-diamond"
+                    points="650,220 700,260 650,300 600,260"/>
+                <text class="er-text" x="650" y="265">Has</text>
+
+                <polygon class="er-diamond"
+                    points="420,350 470,390 420,430 370,390"/>
+                <text class="er-text" x="420" y="395">Raises</text>
+
+                <polygon class="er-diamond"
+                    points="700,340 750,380 700,420 650,380"/>
+                <text class="er-text" x="700" y="385">Records</text>
+
+                <!-- Entities -->
+                <rect class="er-entity" x="340" y="240" width="160" height="60"/>
+                <text class="er-text" x="420" y="270">Customer</text>
+
+                <rect class="er-entity" x="750" y="240" width="160" height="60"/>
+                <text class="er-text" x="830" y="270">Subscription</text>
+
+                <rect class="er-entity" x="340" y="470" width="160" height="70"/>
+                <text class="er-text" x="420" y="505">Support Ticket</text>
+
+                <rect class="er-entity" x="750" y="470" width="160" height="70"/>
+                <text class="er-text" x="830" y="505">Usage Log</text>
+
+                <!-- Customer attributes -->
+                <ellipse class="er-attribute" cx="260" cy="110" rx="75" ry="28"/>
+                <text class="er-text" x="260" y="115">CustomerID (PK)</text>
+
+                <ellipse class="er-attribute" cx="420" cy="90" rx="55" ry="28"/>
+                <text class="er-text" x="420" y="95">Gender</text>
+
+                <ellipse class="er-attribute" cx="580" cy="110" rx="55" ry="28"/>
+                <text class="er-text" x="580" y="115">Tenure</text>
+
+                <ellipse class="er-attribute" cx="260" cy="370" rx="55" ry="28"/>
+                <text class="er-text" x="260" y="375">Churn</text>
+
+                <ellipse class="er-attribute" cx="420" cy="390" rx="75" ry="28"/>
+                <text class="er-text" x="420" y="395">SeniorCitizen</text>
+
+                <ellipse class="er-attribute" cx="580" cy="370" rx="55" ry="28"/>
+                <text class="er-text" x="580" y="375">Partner</text>
+
+                <!-- Subscription attributes -->
+                <ellipse class="er-attribute" cx="700" cy="110" rx="75" ry="28"/>
+                <text class="er-text" x="700" y="115">SubscriptionID</text>
+
+                <ellipse class="er-attribute" cx="850" cy="90" rx="65" ry="28"/>
+                <text class="er-text" x="850" y="95">Contract</text>
+
+                <ellipse class="er-attribute" cx="1000" cy="180" rx="85" ry="28"/>
+                <text class="er-text" x="1000" y="185">MonthlyCharges</text>
+
+                <ellipse class="er-attribute" cx="1000" cy="320" rx="75" ry="28"/>
+                <text class="er-text" x="1000" y="325">TotalCharges</text>
+
+                <ellipse class="er-attribute" cx="850" cy="390" rx="75" ry="28"/>
+                <text class="er-text" x="850" y="395">PaymentMethod</text>
+
+                <ellipse class="er-attribute" cx="700" cy="370" rx="75" ry="28"/>
+                <text class="er-text" x="700" y="375">InternetService</text>
+
+                <!-- Support attributes -->
+                <ellipse class="er-attribute" cx="260" cy="440" rx="65" ry="28"/>
+                <text class="er-text" x="260" y="445">TicketID (PK)</text>
+
+                <ellipse class="er-attribute" cx="420" cy="430" rx="65" ry="28"/>
+                <text class="er-text" x="420" y="435">Category</text>
+
+                <ellipse class="er-attribute" cx="580" cy="440" rx="55" ry="28"/>
+                <text class="er-text" x="580" y="445">Status</text>
+
+                <ellipse class="er-attribute" cx="260" cy="610" rx="65" ry="28"/>
+                <text class="er-text" x="260" y="615">OpenedDate</text>
+
+                <ellipse class="er-attribute" cx="420" cy="640" rx="65" ry="28"/>
+                <text class="er-text" x="420" y="645">Resolution</text>
+
+                <ellipse class="er-attribute" cx="580" cy="610" rx="75" ry="28"/>
+                <text class="er-text" x="580" y="615">CustomerID (FK)</text>
+
+                <!-- Usage attributes -->
+                <ellipse class="er-attribute" cx="700" cy="440" rx="65" ry="28"/>
+                <text class="er-text" x="700" y="445">UsageID (PK)</text>
+
+                <ellipse class="er-attribute" cx="800" cy="430" rx="65" ry="28"/>
+                <text class="er-text" x="800" y="435">UsageDate</text>
+
+                <ellipse class="er-attribute" cx="950" cy="440" rx="75" ry="28"/>
+                <text class="er-text" x="950" y="445">UsageAmount</text>
+
+                <ellipse class="er-attribute" cx="700" cy="610" rx="65" ry="28"/>
+                <text class="er-text" x="700" y="615">UsageType</text>
+
+                <ellipse class="er-attribute" cx="800" cy="640" rx="75" ry="28"/>
+                <text class="er-text" x="800" y="645">CustomerID (FK)</text>
+
+                <ellipse class="er-attribute" cx="950" cy="610" rx="60" ry="28"/>
+                <text class="er-text" x="950" y="615">Duration</text>
+
+            </svg>
+
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2>Relational Schema</h2>
+                <p>Tables, primary keys, and foreign keys</p>
+            </div>
+        </div>
+
+        <div class="schema-box">
+            <strong>Customer</strong><br>
+            CustomerID (PK), Gender, SeniorCitizen, Partner,
+            Dependents, Tenure, Churn
+        </div>
+
+        <div class="schema-box">
+            <strong>Subscription</strong><br>
+            SubscriptionID (PK), CustomerID (FK), Contract,
+            PaymentMethod, InternetService, MonthlyCharges,
+            TotalCharges
+        </div>
+
+        <div class="schema-box">
+            <strong>SupportTicket</strong><br>
+            TicketID (PK), CustomerID (FK), OpenedDate,
+            Category, Status, Resolution
+        </div>
+
+        <div class="schema-box">
+            <strong>UsageLog</strong><br>
+            UsageID (PK), CustomerID (FK), UsageDate,
+            UsageAmount, UsageType, Duration
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2>SQL Queries</h2>
+                <p>Sample queries for DBMS demonstration</p>
+            </div>
+        </div>
+
+        <h3>1. Total customers</h3>
+        <pre class="sql">SELECT COUNT(*) AS total_customers
+FROM Customer;</pre>
+
+        <h3>2. Churned customers</h3>
+        <pre class="sql">SELECT COUNT(*) AS churned_customers
+FROM Customer
+WHERE Churn = 'Yes';</pre>
+
+        <h3>3. Customers by contract</h3>
+        <pre class="sql">SELECT Contract, COUNT(*) AS total_customers
+FROM Subscription
+GROUP BY Contract;</pre>
+
+        <h3>4. Average monthly charges</h3>
+        <pre class="sql">SELECT AVG(MonthlyCharges) AS average_charges
+FROM Subscription;</pre>
+
+        <h3>5. Churn by contract</h3>
+        <pre class="sql">SELECT s.Contract, COUNT(*) AS churned_customers
+FROM Customer c
+JOIN Subscription s
+ON c.CustomerID = s.CustomerID
+WHERE c.Churn = 'Yes'
+GROUP BY s.Contract;</pre>
+
+        <h3>6. Index</h3>
+        <pre class="sql">CREATE INDEX idx_customer_churn
+ON Customer(Churn);</pre>
+
+        <h3>7. View</h3>
+        <pre class="sql">CREATE VIEW churn_report AS
+SELECT CustomerID, Tenure, Churn
+FROM Customer;</pre>
+    </div>
+
+</section>
+
+<!-- ABOUT -->
+
+<section id="about" class="page">
+
+    <div class="hero">
+        <span class="hero-tag">FSD-1 INTEGRATED PROJECT</span>
+        <h2>Customer Churn Analytics Platform</h2>
+        <p>
+            A project combining Database Management Systems,
+            Exploratory Data Analysis, and Full Stack Development.
+        </p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2>Project Information</h2>
+                <p>Problem statement and objectives</p>
+            </div>
+        </div>
+
+        <div class="schema-box">
+            <strong>Problem Statement</strong><br>
+            Telecom companies lose customers and may not know
+            the reasons behind customer cancellation.
+        </div>
+
+        <div class="schema-box">
+            <strong>DBMS</strong><br>
+            Store customer and subscription data, design tables,
+            relationships, keys, SQL queries, indexes, and views.
+        </div>
+
+        <div class="schema-box">
+            <strong>EDA</strong><br>
+            Study churn rate, customer tenure, contract type,
+            payment method, and monthly charges.
+        </div>
+
+        <div class="schema-box">
+            <strong>FSD</strong><br>
+            Build an interactive website with dashboard,
+            customer search, database design, and analysis charts.
+    </div>
+
+</section>
+
+<footer>
+    Customer Churn Analytics | FSD-1 Integrated Project
+</footer>
+
+</div>
+</div>
+
+<script>
+let customers = [];
+let charts = {};
+
+const chartColors = [
+    "#635bff",
+    "#16b8a6",
+    "#f05b78",
+    "#f5a623",
+    "#4b9cf5",
+    "#9b59b6"
+];
+
+function showPage(pageID, button) {
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    document.getElementById(pageID).classList.add("active");
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    const titles = {
+        dashboard: "Dashboard Overview",
+        customers: "Customer Directory",
+        analysis: "Customer Analysis",
+        database: "Database Design",
+        about: "About Project"
+    };
+
+    document.getElementById("pageTitle").textContent =
+        titles[pageID] || "Dashboard";
+
+    if (pageID === "analysis" || pageID === "dashboard") {
+        updateCharts();
+    }
+}
+
+/* CUSTOMER DATA */
+
+function getChurned() {
+    return customers.filter(c =>
+        String(c.Churn).trim().toLowerCase() === "yes"
+    );
+}
+
+function getStayed() {
+    return customers.filter(c =>
+        String(c.Churn).trim().toLowerCase() === "no"
+    );
+}
+
+function getChurnRate(group) {
+    if (!group.length) return 0;
+
+    return group.filter(c =>
+        String(c.Churn).trim().toLowerCase() === "yes"
+    ).length / group.length * 100;
+}
+
+function average(group, field) {
+    if (!group.length) return 0;
+
+    return group.reduce((sum, c) =>
+        sum + (Number(c[field]) || 0), 0
+    ) / group.length;
+}
+
+/* RULE-BASED RISK FLAG */
+
+function isHighRisk(customer) {
+    const tenure = Number(customer.tenure) || 0;
+    const charges = Number(customer.MonthlyCharges) || 0;
+    const contract = customer.Contract || "";
+
+    return (
+        contract === "Month-to-month" &&
+        tenure <= 12 &&
+        charges >= 80
+    );
+}
+
+/*
+This is a simple project rule.
+It is NOT a machine learning prediction.
+*/
+
+/* UPDATE KPI CARDS */
+
+function updateStats() {
+    const total = customers.length;
+    const churned = getChurned().length;
+    const rate = total ? churned / total * 100 : 0;
+
+    const risk = customers.filter(c =>
+        isHighRisk(c)
+    ).length;
+
+    document.getElementById("totalCustomers").textContent =
+        total.toLocaleString();
+
+    document.getElementById("churnCustomers").textContent =
+        churned.toLocaleString();
+
+    document.getElementById("churnRate").textContent =
+        rate.toFixed(1) + "%";
+
+    document.getElementById("highRisk").textContent =
+        risk.toLocaleString();
+}
+
+/* CUSTOMER TABLE */
+
+function displayCustomers() {
+    const table = document.getElementById("customerTable");
+
+    if (!table) return;
+
+    table.innerHTML = "";
+
+    const search = (
+        document.getElementById("searchCustomer").value || ""
+    ).toLowerCase();
+
+    const churnFilter =
+        document.getElementById("churnFilter").value;
+
+    const contractFilter =
+        document.getElementById("contractFilter").value;
+
+    const filtered = customers.filter(c => {
+        const id = String(c.customerID || "").toLowerCase();
+
+        const searchMatch = id.includes(search);
+
+        const churnMatch =
+            churnFilter === "All" || c.Churn === churnFilter;
+
+        const contractMatch =
+            contractFilter === "All" ||
+            c.Contract === contractFilter;
+
+        return searchMatch && churnMatch && contractMatch;
+    });
+
+    filtered.slice(0, 300).forEach(c => {
+        const row = document.createElement("tr");
+
+        const churnBadge =
+            c.Churn === "Yes"
+            ? '<span class="badge badge-yes">Churned</span>'
+            : '<span class="badge badge-no">Stayed</span>';
+
+        const riskBadge =
+            isHighRisk(c)
+            ? '<span class="badge badge-high">High Risk</span>'
+            : '<span class="badge badge-low">Low Risk</span>';
+
+        row.innerHTML = `
+            <td>${safe(c.customerID)}</td>
+            <td>${safe(c.gender)}</td>
+            <td>${Number(c.tenure) || 0} months</td>
+            <td>${safe(c.Contract)}</td>
+            <td>$${(Number(c.MonthlyCharges) || 0).toFixed(2)}</td>
+            <td>${churnBadge}</td>
+            <td>${riskBadge}</td>
+        `;
+
+        table.appendChild(row);
+    });
+
+    document.getElementById("tableCount").textContent =
+        "Showing " + Math.min(filtered.length, 300) +
+        " of " + filtered.length + " matching customers.";
+
+    displayRiskTable();
+}
+
+function displayRiskTable() {
+    const table = document.getElementById("riskTable");
+
+    if (!table) return;
+
+    table.innerHTML = "";
+
+    const highRisk = customers.filter(c =>
+        isHighRisk(c)
+    );
+
+    highRisk.slice(0, 100).forEach(c => {
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${safe(c.customerID)}</td>
+            <td>${Number(c.tenure) || 0} months</td>
+            <td>${safe(c.Contract)}</td>
+            <td>$${(Number(c.MonthlyCharges) || 0).toFixed(2)}</td>
+            <td>${safe(c.Churn)}</td>
+        `;
+
+        table.appendChild(row);
+    });
+}
+
+/* SAFE TEXT */
+
+function safe(value) {
+    return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+/* CSV PARSER */
+
+function parseCSV(text) {
+    const rows = [];
+    let row = [];
+    let value = "";
+    let quoted = false;
+
+    for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+
+        if (char === '"') {
+            if (quoted && text[i + 1] === '"') {
+                value += '"';
+                i++;
+            } else {
+                quoted = !quoted;
+            }
+        } else if (char === "," && !quoted) {
+            row.push(value);
+            value = "";
+        } else if (
+            (char === "\n" || char === "\r") &&
+            !quoted
+        ) {
+            if (char === "\r" && text[i + 1] === "\n") {
+                i++;
+            }
+
+            row.push(value);
+            rows.push(row);
+
+            row = [];
+            value = "";
+        } else {
+            value += char;
+        }
+    }
+
+    if (value.length || row.length) {
+        row.push(value);
+        rows.push(row);
+    }
+
+    return rows;
+}
+
+/* UPLOAD CSV */
+
+function loadCSV() {
+    const file = document.getElementById("csvFile").files[0];
+
+    if (!file) {
+        alert("Please select your Telco CSV file.");
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(event) {
+        const rows = parseCSV(event.target.result);
+
+        if (!rows.length) {
+            alert("The CSV file is empty.");
+            return;
+        }
+
+        const headers = rows[0].map(h => h.trim());
+
+        const index = name => headers.indexOf(name);
+
+        const idIndex = index("customerID");
+        const genderIndex = index("gender");
+        const tenureIndex = index("tenure");
+        const contractIndex = index("Contract");
+        const chargesIndex = index("MonthlyCharges");
+        const churnIndex = index("Churn");
+        const paymentIndex = index("PaymentMethod");
+        const internetIndex = index("InternetService");
+
+        if (
+            idIndex < 0 ||
+            tenureIndex < 0 ||
+            contractIndex < 0 ||
+            chargesIndex < 0 ||
+            churnIndex < 0
+        ) {
+            alert("Please upload the correct Telco Customer Churn CSV.");
+            return;
+        }
+
+        customers = rows.slice(1)
+            .filter(row => row.length > 1)
+            .map(row => ({
+                customerID: row[idIndex],
+                gender: genderIndex >= 0 ? row[genderIndex] : "",
+                tenure: Number(row[tenureIndex]) || 0,
+                Contract: row[contractIndex] || "Unknown",
+                MonthlyCharges: Number(row[chargesIndex]) || 0,
+                Churn: row[churnIndex] || "No",
+                PaymentMethod:
+                    paymentIndex >= 0
+                    ? row[paymentIndex]
+                    : "Unknown",
+                InternetService:
+                    internetIndex >= 0
+                    ? row[internetIndex]
+                    : "Unknown"
+            }));
+
+        document.getElementById("uploadMessage").textContent =
+            "Successfully loaded " + customers.length +
+            " customer records.";
+
+        updateStats();
+        displayCustomers();
+        updateCharts();
+        updateInsights();
+    };
+
+    reader.readAsText(file);
+}
+
+/* CHART HELPERS */
+
+function destroyCharts() {
+    Object.values(charts).forEach(chart => {
+        if (chart) chart.destroy();
+    });
+
+    charts = {};
+}
+
+function createChart(id, type, labels, data, label, options = {}) {
+    const canvas = document.getElementById(id);
+
+    if (!canvas || typeof Chart === "undefined") return;
+
+    charts[id] = new Chart(canvas, {
+        type: type,
+
+        data: {
+            labels: labels,
+
+            datasets: [{
+                label: label,
+                data: data,
+                backgroundColor:
+                    type === "line"
+                    ? chartColors[0]
+                    : chartColors,
+                borderColor:
+                    type === "line"
+                    ? chartColors[0]
+                    : chartColors,
+                borderWidth: 2,
+                borderRadius: type === "bar" ? 7 : 0,
+                tension: 0.35,
+                fill: type === "line"
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    position: "bottom",
+                    labels: {
+                        usePointStyle: true,
+                        padding: 18
+                    }
+                }
+            },
+
+            scales: type === "doughnut" || type === "pie"
+            ? {}
+            : {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: "#edf0f5"
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            },
+
+            ...options
+        }
+    });
+}
+
+/* CHART DATA */
+
+function updateCharts() {
+    if (typeof Chart === "undefined") {
+        return;
+    }
+
+    destroyCharts();
+
+    const churned = getChurned();
+    const stayed = getStayed();
+
+    // 1. Churn distribution
+    createChart(
+        "churnChart",
+        "doughnut",
+        ["Churned", "Stayed"],
+        [churned.length, stayed.length],
+        "Customers",
+        {
+            cutout: "68%"
+        }
+    );
+
+    // 2. Churn count by contract
+    const contracts = [
+        "Month-to-month",
+        "One year",
+        "Two year"
+    ];
+
+    const contractChurn = contracts.map(contract =>
+        customers.filter(c =>
+            c.Contract === contract && c.Churn === "Yes"
+        ).length
+    );
+
+    createChart(
+        "contractChart",
+        "bar",
+        contracts,
+        contractChurn,
+        "Churned Customers"
+    );
+
+    // 3. Churn by tenure group
+    const tenureGroups = [
+        "0-12 months",
+        "13-24 months",
+        "25-48 months",
+        "49-72 months"
+    ];
+
+    const tenureChurn = [
+        customers.filter(c => c.tenure <= 12 && c.Churn === "Yes").length,
+        customers.filter(c => c.tenure > 12 && c.tenure <= 24 && c.Churn === "Yes").length,
+        customers.filter(c => c.tenure > 24 && c.tenure <= 48 && c.Churn === "Yes").length,
+        customers.filter(c => c.tenure > 48 && c.Churn === "Yes").length
+    ];
+
+    createChart(
+        "tenureChart",
+        "bar",
+        tenureGroups,
+        tenureChurn,
+        "Churned Customers"
+    );
+
+    // 4. Churn by payment method
+    const paymentMethods = [...new Set(
+        customers.map(c => c.PaymentMethod || "Unknown")
+    )];
+
+    const paymentChurn = paymentMethods.map(method =>
+        customers.filter(c =>
+            c.PaymentMethod === method && c.Churn === "Yes"
+        ).length
+    );
+
+    createChart(
+        "paymentChart",
+        "bar",
+        paymentMethods,
+        paymentChurn,
+        "Churned Customers"
+    );
+
+    // 5. Churn by internet service
+    const internetTypes = [...new Set(
+        customers.map(c => c.InternetService || "Unknown")
+    )];
+
+    const internetChurn = internetTypes.map(service =>
+        customers.filter(c =>
+            c.InternetService === service && c.Churn === "Yes"
+        ).length
+    );
+
+    createChart(
+        "internetChart",
+        "doughnut",
+        internetTypes,
+        internetChurn,
+        "Churned Customers"
+    );
+
+    // 6. Average monthly charges
+    const avgChurnCharges = average(churned, "MonthlyCharges");
+    const avgStayCharges = average(stayed, "MonthlyCharges");
+
+    createChart(
+        "chargesChart",
+        "bar",
+        ["Churned", "Stayed"],
+        [avgChurnCharges, avgStayCharges],
+        "Average Monthly Charges"
+    );
+
+    // 7. Churn rate by contract
+    const contractRates = contracts.map(contract => {
+        const group = customers.filter(c =>
+            c.Contract === contract
+        );
+
+        return getChurnRate(group);
+    });
+
+    createChart(
+        "contractRateChart",
+        "bar",
+        contracts,
+        contractRates,
+        "Churn Rate (%)",
+        {
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        callback: value => value + "%"
+                    }
+                }
+            }
+        }
+    );
+}
+
+/* AUTOMATIC INSIGHTS */
+
+function updateInsights() {
+    if (!customers.length) return;
+
+    const churned = getChurned();
+    const stayed = getStayed();
+
+    const total = customers.length;
+    const churnRate = total
+        ? churned.length / total * 100
+        : 0;
+
+    const contractTypes = [
+        "Month-to-month",
+        "One year",
+        "Two year"
+    ];
+
+    let highestContract = "Unknown";
+    let highestContractRate = -1;
+
+    contractTypes.forEach(contract => {
+        const group = customers.filter(c =>
+            c.Contract === contract
+        );
+
+        const rate = getChurnRate(group);
+
+        if (group.length && rate > highestContractRate) {
+            highestContractRate = rate;
+            highestContract = contract;
+        }
+    });
+
+    const avgChurnTenure = average(churned, "tenure");
+    const avgStayTenure = average(stayed, "tenure");
+
+    const avgChurnCharges = average(churned, "MonthlyCharges");
+    const avgStayCharges = average(stayed, "MonthlyCharges");
+
+    const riskCount = customers.filter(c =>
+        isHighRisk(c)
+    ).length;
+
+    const insights = [
+        {
+            icon: "📉",
+            title: "Overall Churn",
+            text: churnRate.toFixed(1) +
+                "% of customers have cancelled their service."
+        },
+        {
+            icon: "📄",
+            title: "Contract Pattern",
+            text: highestContract +
+                " customers have the highest churn rate (" +
+                Math.max(0, highestContractRate).toFixed(1) +
+                "%) among the contract groups."
+        },
+        {
+            icon: "⌛",
+            title: "Customer Tenure",
+            text: "Average tenure of churned customers is " +
+                avgChurnTenure.toFixed(1) +
+                " months, compared with " +
+                avgStayTenure.toFixed(1) +
+                " months for customers who stayed."
+        }
+    ];
+
+    document.getElementById("dashboardInsights").innerHTML =
+        insights.map(item => `
+            <div class="insight">
+                <div class="insight-icon">${item.icon}</div>
+                <h3>${item.title}</h3>
+                <p>${item.text}</p>
+            </div>
+        `).join("");
+
+    document.getElementById("analysisSummary").innerHTML = `
+        <p>
+            <strong>1. Overall Churn:</strong>
+            ${churnRate.toFixed(1)}% of customers have left.
+        </p><br>
+
+        <p>
+            <strong>2. Contract:</strong>
+            ${highestContract} contracts have the highest
+            churn rate among the contract categories.
+        </p><br>
+
+        <p>
+            <strong>3. Tenure:</strong>
+            Churned customers have an average tenure of
+            ${avgChurnTenure.toFixed(1)} months.
+            Customers who stayed have an average tenure of
+            ${avgStayTenure.toFixed(1)} months.
+        </p><br>
+
+        <p>
+            <strong>4. Monthly Charges:</strong>
+            Average monthly charges for churned customers are
+            $${avgChurnCharges.toFixed(2)}.
+            For customers who stayed, the average is
+            $${avgStayCharges.toFixed(2)}.
+        </p><br>
+
+        <p>
+            <strong>5. High-Risk Flags:</strong>
+            ${riskCount} customers match the project's
+            simple high-risk rule.
+        </p><br>
+
+        <p>
+            <strong>Conclusion:</strong>
+            These results describe patterns in the dataset.
+            They show associations and do not prove that a
+            particular factor causes churn.
+        </p>
+    `;
+}
+
+/* INITIALIZE */
+
+function initialize() {
+    updateStats();
+    displayCustomers();
+}
+
+initialize();
+</script>
+
+</body>
+</html>
