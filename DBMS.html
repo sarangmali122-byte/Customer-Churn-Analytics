@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database | Churn Analytics</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Customer Churn Analytics</h1>
+        <p>Database Management System</p>
+    </header>
+
+    <nav>
+        <a href="index.html">Dashboard</a>
+        <a href="customers.html">Customers</a>
+        <a href="database.html">Database</a>
+        <a href="analysis.html">Analysis</a>
+    </nav>
+
+    <main>
+
+        <!-- Database Introduction -->
+        <section class="welcome">
+            <h2>Database Overview</h2>
+            <p>
+                This database stores customer information,
+                subscription details, support tickets,
+                and usage logs.
+            </p>
+        </section>
+
+        <!-- ER Diagram -->
+        <section class="welcome">
+            <h2>Entity Relationship Diagram</h2>
+
+            <div class="er-diagram">
+
+                <div class="entity">
+                    <h3>Customer</h3>
+                    <p>PK customer_id</p>
+                    <p>gender</p>
+                    <p>tenure</p>
+                    <p>churn</p>
+                </div>
+
+                <div class="relationship">
+                    1 ───── 1
+                </div>
+
+                <div class="entity">
+                    <h3>Subscription</h3>
+                    <p>PK subscription_id</p>
+                    <p>FK customer_id</p>
+                    <p>contract_type</p>
+                    <p>monthly_charges</p>
+                </div>
+
+                <div class="relationship">
+                    1 ───── Many
+                </div>
+
+                <div class="entity">
+                    <h3>SupportTicket</h3>
+                    <p>PK ticket_id</p>
+                    <p>FK customer_id</p>
+                    <p>category</p>
+                    <p>status</p>
+                </div>
+
+                <div class="relationship">
+                    1 ───── Many
+                </div>
+
+                <div class="entity">
+                    <h3>UsageLog</h3>
+                    <p>PK usage_id</p>
+                    <p>FK customer_id</p>
+                    <p>usage_date</p>
+                    <p>usage_amount</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Relational Schema -->
+        <section class="welcome">
+            <h2>Relational Schema</h2>
+
+            <div class="schema">
+                <p>
+                    <strong>Customer</strong>
+                    (customer_id PK, gender, senior_citizen,
+                    partner, dependents, tenure, churn)
+                </p>
+
+                <p>
+                    <strong>Subscription</strong>
+                    (subscription_id PK, customer_id FK,
+                    contract_type, payment_method,
+                    internet_service, monthly_charges,
+                    total_charges)
+                </p>
+
+                <p>
+                    <strong>SupportTicket</strong>
+                    (ticket_id PK, customer_id FK,
+                    opened_date, category, status)
+                </p>
+
+                <p>
+                    <strong>UsageLog</strong>
+                    (usage_id PK, customer_id FK,
+                    usage_date, usage_amount)
+                </p>
+            </div>
+        </section>
+
+        <!-- SQL Queries -->
+        <section class="welcome">
+            <h2>SQL Queries</h2>
+
+            <div class="sql-query">
+                <h3>Query 1: Total Customers</h3>
+                <pre>
+SELECT COUNT(*) AS total_customers
+FROM Customer;
+                </pre>
+            </div>
+
+            <div class="sql-query">
+                <h3>Query 2: Churned Customers</h3>
+                <pre>
+SELECT COUNT(*) AS churned_customers
+FROM Customer
+WHERE churn = 'Yes';
+                </pre>
+            </div>
+
+            <div class="sql-query">
+                <h3>Query 3: Customers by Contract</h3>
+                <pre>
+SELECT contract_type,
+       COUNT(*) AS total_customers
+FROM Subscription
+GROUP BY contract_type;
+                </pre>
+            </div>
+
+            <div class="sql-query">
+                <h3>Query 4: Average Monthly Charges</h3>
+                <pre>
+SELECT AVG(monthly_charges)
+       AS average_monthly_charges
+FROM Subscription;
+                </pre>
+            </div>
+
+            <div class="sql-query">
+                <h3>Query 5: Churn by Contract</h3>
+                <pre>
+SELECT s.contract_type,
+       COUNT(*) AS churned_customers
+FROM Customer c
+JOIN Subscription s
+ON c.customer_id = s.customer_id
+WHERE c.churn = 'Yes'
+GROUP BY s.contract_type;
+                </pre>
+            </div>
+
+            <div class="sql-query">
+                <h3>Query 6: Customers with Support Tickets</h3>
+                <pre>
+SELECT customer_id,
+       COUNT(*) AS ticket_count
+FROM SupportTicket
+GROUP BY customer_id;
+                </pre>
+            </div>
+
+        </section>
+
+        <!-- Indexing and View -->
+        <section class="welcome">
+            <h2>Indexing and Views</h2>
+
+            <h3>Index</h3>
+            <pre>
+CREATE INDEX idx_customer_churn
+ON Customer(churn);
+            </pre>
+
+            <h3>View</h3>
+            <pre>
+CREATE VIEW churn_report AS
+SELECT c.customer_id,
+       c.tenure,
+       c.churn,
+       s.contract_type,
+       s.monthly_charges
+FROM Customer c
+JOIN Subscription s
+ON c.customer_id = s.customer_id;
+            </pre>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>FSD-1 Integrated Project | Telecom Customer Churn</p>
+    </footer>
+
+</body>
+</html>
